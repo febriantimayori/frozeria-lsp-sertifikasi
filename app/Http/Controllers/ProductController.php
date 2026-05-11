@@ -64,15 +64,15 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'category_id' => 'required',
-            'name' => 'required|max:255',
-            'unit' => 'required',
+            'name' => 'required|string|max:255',
+            'unit' => 'required|string',
             'stock' => 'required|integer|min:0',
-            'minimum_stock' => 'required|integer|min:0',
-            'selling_price' => 'required|numeric',
-            'purchase_price' => 'required|numeric',
-            'weight_size' => 'nullable',
-            'storage_location' => 'nullable',
-            'description' => 'nullable',
+            'minimum_stock' => 'required|integer|min:20',
+            'selling_price' => 'required|numeric|min:0',
+            'purchase_price' => 'required|numeric|min:0',
+            'weight_size' => 'nullable|string|max:255',
+            'storage_location' => 'nullable|string|max:255',
+            'description' => 'nullable|string',
             'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
@@ -104,15 +104,15 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'category_id' => 'required',
-            'name' => 'required|max:255',
-            'unit' => 'required',
+            'name' => 'required|string|max:255',
+            'unit' => 'required|string',
             'stock' => 'required|integer|min:0',
-            'minimum_stock' => 'required|integer|min:0',
-            'selling_price' => 'required|numeric',
-            'purchase_price' => 'required|numeric',
-            'weight_size' => 'nullable',
-            'storage_location' => 'nullable',
-            'description' => 'nullable',
+            'minimum_stock' => 'required|integer|min:20',
+            'selling_price' => 'required|numeric|min:0',
+            'purchase_price' => 'required|numeric|min:0',
+            'weight_size' => 'nullable|string|max:255',
+            'storage_location' => 'nullable|string|max:255',
+            'description' => 'nullable|string',
             'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
@@ -130,7 +130,7 @@ class ProductController extends Controller
 
         $product->update($validated);
 
-        return redirect()->route('products.show', $product->id)
+        return redirect()->route('products.index')
             ->with('success', 'Produk berhasil diupdate');
     }
 

@@ -2,15 +2,30 @@
 
 @section('content')
 
-<h1 class="mb-4">Tambah Produk</h1>
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a href="{{ route('products.index') }}"
+       class="btn btn-sm btn-reset btn-icon"
+       title="Kembali"
+       aria-label="Kembali">
+        <i data-lucide="arrow-left"></i>
+    </a>
 
-<form action="{{ route('products.store') }}"
-      method="POST"
-      enctype="multipart/form-data">
+    <div>
+        <h3 class="fw-bold mb-1 text-dark">Tambah Barang</h3>
+        <small class="text-muted">Lengkapi data barang baru</small>
+    </div>
+</div>
+
+<div class="form-card form-card--compact">
+        <form action="{{ route('products.store') }}"
+            method="POST"
+            enctype="multipart/form-data"
+            data-has-errors="{{ $errors->any() ? '1' : '0' }}"
+            data-storage-key="product-image-create">
 
     @csrf
 
-    <div class="row g-3">
+    <div class="row g-2">
 
         <div class="col-12">
             <label class="form-label">Foto Barang</label>
@@ -19,7 +34,7 @@
                    id="product-image-label"
                    class="upload-area">
                 <div class="upload-area__icon">
-                    <i class="bi bi-image"></i>
+                    <i data-lucide="image"></i>
                 </div>
                 <div class="upload-area__text">
                     Klik untuk memilih foto, atau seret file ke sini
@@ -27,7 +42,7 @@
                 <div class="upload-area__hint">
                     Format: JPG, PNG - Maks. 2 MB
                 </div>
-                <span class="btn btn-outline-secondary btn-sm upload-area__button">
+                <span class="btn btn-reset btn-sm upload-area__button">
                     Pilih Foto
                 </span>
                 <div class="upload-area__file-name" id="product-image-name">
@@ -50,108 +65,168 @@
         </div>
 
         <div class="col-md-6">
-            <label class="form-label">Nama Barang</label>
+            <label class="form-label">Nama Barang <span class="text-danger">*</span></label>
 
             <input type="text"
                    name="name"
-                   class="form-control">
+                   class="form-control @error('name') is-invalid @enderror"
+                   value="{{ old('name') }}"
+                   required>
+
+            @error('name')
+                <small class="text-danger">{{ $message }}</small>
+            @enderror
         </div>
 
         <div class="col-md-6">
-            <label class="form-label">Kategori</label>
+            <label class="form-label">Kategori <span class="text-danger">*</span></label>
 
-            <select name="category_id"
-                    class="form-select">
+            <input type="hidden" name="category_id" id="category-hidden" value="{{ old('category_id') }}">
 
-                <option value="">
-                    -- Pilih Kategori --
-                </option>
+            <div class="dropdown w-100">
+                <button class="btn dropdown-toggle custom-dropdown-toggle w-100 text-start @error('category_id') is-invalid @enderror"
+                    type="button" id="categoryDropdown" data-bs-toggle="dropdown" data-placeholder="Pilih kategori"
+                    aria-required="true" aria-invalid="{{ $errors->has('category_id') ? 'true' : 'false' }}">
+                    Pilih kategori
+                </button>
 
-                @foreach($categories as $category)
+                <ul class="dropdown-menu w-100 custom-dropdown-menu">
+                    <li>
+                        <button type="button" class="dropdown-item custom-dropdown-item" data-category-item data-value="">
+                            Pilih kategori
+                        </button>
+                    </li>
 
-                <option value="{{ $category->id }}">
-                    {{ $category->name }}
-                </option>
+                    @foreach($categories as $category)
 
-                @endforeach
+                        <li>
+                            <button type="button" class="dropdown-item custom-dropdown-item" data-category-item
+                                data-value="{{ $category->id }}">
+                                {{ $category->name }}
+                            </button>
+                        </li>
 
-            </select>
+                    @endforeach
+
+                </ul>
+            </div>
+
+            @error('category_id')
+                <small class="text-danger">{{ $message }}</small>
+            @enderror
         </div>
 
-        <div class="col-md-4">
-            <label class="form-label">Satuan</label>
+        <div class="col-md-3">
+            <label class="form-label">Satuan <span class="text-danger">*</span></label>
 
             <input type="text"
                    name="unit"
-                   class="form-control">
+                   class="form-control @error('unit') is-invalid @enderror"
+                   value="{{ old('unit') }}"
+                   required>
+
+            @error('unit')
+                <small class="text-danger">{{ $message }}</small>
+            @enderror
         </div>
 
-        <div class="col-md-4">
-            <label class="form-label">Jumlah Stok</label>
+        <div class="col-md-3">
+            <label class="form-label">Jumlah Stok <span class="text-danger">*</span></label>
 
             <input type="number"
                    name="stock"
-                   class="form-control">
+                   class="form-control @error('stock') is-invalid @enderror"
+                   value="{{ old('stock') }}"
+                   min="0"
+                   required>
+
+            @error('stock')
+                <small class="text-danger">{{ $message }}</small>
+            @enderror
         </div>
 
-        <div class="col-md-4">
+        <div class="col-md-3">
             <label class="form-label">Stok Minimum</label>
 
             <input type="number"
                    name="minimum_stock"
-                   class="form-control">
+                   class="form-control"
+                   value="{{ old('minimum_stock', $product->minimum_stock ?? 20) }}" min="20" required>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Berat / Ukuran</label>
+
+            <input type="text"
+                   name="weight_size"
+                   class="form-control"
+                   value="{{ old('weight_size') }}">
         </div>
 
         <div class="col-md-6">
             <label class="form-label">Harga Jual</label>
 
-            <input type="number"
-                   name="selling_price"
-                   class="form-control">
+            <div class="input-group input-group-prefix">
+                <span class="input-group-text">Rp</span>
+                <input type="number"
+                       name="selling_price"
+                       class="form-control"
+                       min="0"
+                      step="1"
+                      value="{{ old('selling_price') }}">
+            </div>
         </div>
 
         <div class="col-md-6">
             <label class="form-label">Harga Beli</label>
 
-            <input type="number"
-                   name="purchase_price"
-                   class="form-control">
+            <div class="input-group input-group-prefix">
+                <span class="input-group-text">Rp</span>
+                <input type="number"
+                       name="purchase_price"
+                       class="form-control"
+                       min="0"
+                       step="1"
+                       value="{{ old('purchase_price') }}">
+            </div>
         </div>
 
-        <div class="col-md-6">
-            <label class="form-label">Berat / Ukuran</label>
-
-            <input type="text"
-                   name="weight_size"
-                   class="form-control">
-        </div>
-
-        <div class="col-md-6">
+        <div class="col-12">
             <label class="form-label">Lokasi Simpan</label>
 
             <input type="text"
                    name="storage_location"
-                   class="form-control">
+                   class="form-control @error('storage_location') is-invalid @enderror"
+                   value="{{ old('storage_location') }}">
+
+            @error('storage_location')
+                <small class="text-danger">{{ $message }}</small>
+            @enderror
         </div>
 
         <div class="col-12">
             <label class="form-label">Deskripsi</label>
 
             <textarea name="description"
-                      rows="4"
-                      class="form-control"></textarea>
+                      rows="3"
+                      class="form-control">{{ old('description') }}</textarea>
         </div>
 
-        <div class="col-12">
+        <div class="col-12 d-flex justify-content-end gap-2">
+            <a href="{{ route('products.index') }}" class="btn btn-reset">
+                Batal
+            </a>
+
             <button type="submit"
-                    class="btn btn-primary">
-                Simpan
+                    class="btn btn-accent btn-no-hover">
+                Simpan Barang
             </button>
         </div>
 
     </div>
 
-</form>
+    </form>
+</div>
 
 <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -164,26 +239,105 @@
         }
 
         const preview = document.getElementById('preview-image');
+        const form = document.querySelector('form[data-storage-key]');
+        const hasErrors = form?.dataset.hasErrors === '1';
+        const storageKey = form?.dataset.storageKey || 'product-image-temp';
 
-        if (input.files && input.files[0]) {
+        const clearStoredImage = () => {
+            if (window.sessionStorage) {
+                sessionStorage.removeItem(storageKey);
+            }
+        };
 
-            fileName.textContent = input.files[0].name;
+        const storeImage = (file, dataUrl) => {
+            if (!window.sessionStorage) {
+                return;
+            }
 
-            const reader = new FileReader();
-
-            reader.onload = function(e) {
-                preview.src = e.target.result;
-                preview.classList.remove('d-none');
+            const payload = {
+                name: file.name,
+                type: file.type,
+                dataUrl,
             };
 
-            reader.readAsDataURL(input.files[0]);
+            sessionStorage.setItem(storageKey, JSON.stringify(payload));
+        };
 
-        } else {
+        const restoreStoredImage = async () => {
+            if (!window.sessionStorage) {
+                return;
+            }
 
-            fileName.textContent = 'Belum ada file';
+            const raw = sessionStorage.getItem(storageKey);
 
-            preview.classList.add('d-none');
-        }
+            if (!raw) {
+                return;
+            }
+
+            let stored;
+
+            try {
+                stored = JSON.parse(raw);
+            } catch (error) {
+                return;
+            }
+
+            if (!stored?.dataUrl) {
+                return;
+            }
+
+            fileName.textContent = stored.name || 'Foto tersimpan';
+            preview.src = stored.dataUrl;
+            preview.classList.remove('d-none');
+
+            try {
+                const blob = await (await fetch(stored.dataUrl)).blob();
+                const file = new File([blob], stored.name || 'upload', {
+                    type: stored.type || blob.type,
+                });
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                input.files = dataTransfer.files;
+            } catch (error) {
+                clearStoredImage();
+            }
+        };
+
+        const updateFileName = ({ clearStorage = true } = {}) => {
+            if (input.files && input.files[0]) {
+                fileName.textContent = input.files[0].name;
+
+                const reader = new FileReader();
+
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.classList.remove('d-none');
+                    storeImage(input.files[0], e.target.result);
+                };
+
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                fileName.textContent = 'Belum ada file';
+                preview.src = '';
+                preview.classList.add('d-none');
+
+                if (clearStorage) {
+                    clearStoredImage();
+                }
+            }
+        };
+
+        const initPreview = async () => {
+            if (hasErrors) {
+                await restoreStoredImage();
+                updateFileName({ clearStorage: false });
+            } else {
+                updateFileName();
+                clearStoredImage();
+            }
+        };
+
+        initPreview();
 
         input.addEventListener('change', updateFileName);
 
@@ -211,6 +365,48 @@
             input.files = dataTransfer.files;
             updateFileName();
         });
+
+        const initDropdown = (buttonId, inputId, itemSelector) => {
+            const button = document.getElementById(buttonId);
+            const hiddenInput = document.getElementById(inputId);
+            const items = document.querySelectorAll(itemSelector);
+
+            if (!button || !hiddenInput || !items.length) {
+                return;
+            }
+
+            const placeholder = button.dataset.placeholder || 'Pilih';
+
+            const setSelected = (value) => {
+                items.forEach((item) => {
+                    item.classList.toggle('is-selected', item.dataset.value === value);
+                });
+            };
+
+            const syncSelection = (value) => {
+                const normalizedValue = value ?? '';
+                const selectedItem = Array.from(items).find((item) => item.dataset.value === normalizedValue);
+
+                if (selectedItem && normalizedValue !== '') {
+                    button.textContent = selectedItem.textContent.trim();
+                } else {
+                    button.textContent = placeholder;
+                }
+
+                setSelected(normalizedValue);
+            };
+
+            syncSelection(hiddenInput.value ?? '');
+
+            items.forEach((item) => {
+                item.addEventListener('click', () => {
+                    hiddenInput.value = item.dataset.value;
+                    syncSelection(item.dataset.value);
+                });
+            });
+        };
+
+        initDropdown('categoryDropdown', 'category-hidden', '[data-category-item]');
     });
 </script>
 

@@ -1,251 +1,255 @@
 @extends('layouts.app')
-
 @section('content')
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1 text-dark">Dashboard</h3>
+            <small class="text-muted">Kelola stok frozen food dengan mudah</small>
+        </div>
+        <a href="{{ route('products.create') }}" class="btn btn-accent">Tambah Barang</a>
+    </div>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <small>Total Barang</small>
+                    <h2>{{ $totalProducts }}</h2>
+                </div>
+            </div>
+        </div>
 
-    <!-- <h1>Daftar Produk</h1> -->
+        <div class="col-md-3">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <small>Total Kategori</small>
+                    <h2>{{ $totalCategories }}</h2>
+                </div>
+            </div>
+        </div>
 
-    <a href="{{ route('products.create') }}"
-       class="btn btn-mustard">
-        + Tambah Barang
-    </a>
+        <div class="col-md-3">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <small>Stok Menipis</small>
+                    <h2 class="stat-warning">{{ $lowStock }}</h2>
+                </div>
+            </div>
+        </div>
 
-</div><div class="row mb-4">
-
-    <div class="col-md-3">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <small>Total barang</small>
-                <h2>{{ $totalProducts }}</h2>
+        <div class="col-md-3">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <small>Stok Habis</small>
+                    <h2 class="stat-danger">{{ $outOfStock }}</h2>
+                </div>
             </div>
         </div>
     </div>
 
-    <div class="col-md-3">
-        <div class="card dashboard-card shadow-sm">
-            <div class="card-body">
-                <small>Total kategori</small>
-                <h2>{{ $totalCategories }}</h2>
+    <form id="product-search-form" method="GET" action="{{ route('products.index') }}"
+        class="row g-3 align-items-center mb-4">
+        <div class="col-md-9">
+            <div class="input-group">
+                <input id="product-search-input" type="search" name="search" class="form-control"
+                    placeholder="Cari nama barang..." value="{{ request('search') }}">
+                <a href="{{ route('products.index') }}" class="btn btn-reset">Reset</a>
             </div>
         </div>
-    </div>
 
-    <div class="col-md-3">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <small>Stok menipis</small>
-                <h2>{{ $lowStock }}</h2>
-            </div>
-        </div>
-    </div>
+        <div class="col-md-3">
+            <div class="dropdown w-100">
+                <input type="hidden" name="category" id="category-hidden" value="{{ request('category') }}">
 
-    <div class="col-md-3">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <small>Stok habis</small>
-                <h2>{{ $outOfStock }}</h2>
-            </div>
-        </div>
-    </div>
-
-</div>
-
-<form method="GET"
-      action="{{ route('products.index') }}"
-      class="row mb-3">
-
-    <div class="col-md-9">
-
-        <input type="text"
-               name="search"
-               class="form-control"
-               placeholder="Cari nama barang..."
-               value="{{ request('search') }}">
-
-    </div>
-
-    <div class="col-md-3">
-
-        <select name="category"
-                class="form-select"
-                onchange="this.form.submit()">
-
-            <option value="">
-                Semua kategori
-            </option>
-
-            @foreach($categories as $category)
-
-            <option value="{{ $category->id }}"
-                {{ request('category') == $category->id ? 'selected' : '' }}>
-
-                {{ $category->name }}
-
-            </option>
-
-            @endforeach
-
-        </select>
-
-    </div>
-
-</form>
-
-<table class="table table-bordered">
-
-    <thead class="table-light">
-        <tr>
-            <th>Foto</th>
-            <th>Nama Barang</th>
-            <th>Kategori</th>
-            <th>Stok</th>
-            <th>Harga Jual</th>
-            <th width="180">Aksi</th>
-        </tr>
-    </thead>
-
-    <tbody>
-
-        @forelse($products as $product)
-
-        <tr>
-
-            <td width="100">
-
-                @if($product->image)
-
-                <img src="{{ asset('storage/' . $product->image) }}"
-                     class="product-image product-image--thumb img-thumbnail">
-
-                @else
-
-                <span class="text-muted">
-                    Tidak ada foto
-                </span>
-
-                @endif
-
-            </td>
-
-            <td>{{ $product->name }}</td>
-
-            <td>
-                <span class="badge rounded-pill badge-category">
-                    {{ $product->category->name }}
-                </span>
-            </td>
-
-            <td>
-                {{ $product->stock }}{{ $product->unit ? ' ' . $product->unit : '' }}
-            </td>
-
-            <td>
-                Rp {{ number_format($product->selling_price, 0, ',', '.') }}
-            </td>
-
-            <td>
-
-                <a href="{{ route('products.show', $product->id) }}"
-                   class="btn btn-sm btn-outline-info"
-                   title="Detail"
-                   aria-label="Detail">
-                    <i class="bi bi-eye"></i>
-                </a>
-
-                     <a href="{{ route('products.edit', $product->id) }}"
-                   class="btn btn-sm btn-outline-primary"
-                   title="Edit"
-                   aria-label="Edit">
-                    <i class="bi bi-pencil-square"></i>
-                </a>
-
-                <button type="button"
-                        class="btn btn-sm btn-outline-danger"
-                        title="Hapus"
-                        aria-label="Hapus"
-                        data-bs-toggle="modal"
-                        data-bs-target="#deleteModal{{ $product->id }}">
-
-                    <i class="bi bi-trash"></i>
-
+                <button class="btn dropdown-toggle custom-dropdown-toggle w-100 text-start" type="button"
+                    id="categoryDropdown" data-bs-toggle="dropdown">
+                    Semua kategori
                 </button>
 
-            </td>
+                <ul class="dropdown-menu w-100 custom-dropdown-menu">
 
-        </tr>
+                    <li>
+                        <button type="button" class="dropdown-item custom-dropdown-item" data-category-item data-value="">
+                            Semua kategori
+                        </button>
+                    </li>
 
-        @empty
+                    @foreach($categories as $category)
 
-        <tr>
-            <td colspan="6" class="text-center">
-                Data produk kosong
-            </td>
-        </tr>
+                        <li>
+                            <button type="button" class="dropdown-item custom-dropdown-item" data-category-item
+                                data-value="{{ $category->id }}">
+                                {{ $category->name }}
+                            </button>
+                        </li>
 
-        @endforelse
+                    @endforeach
 
-    </tbody>
+                </ul>
+            </div>
+        </div>
+    </form>
 
-</table>
+    <div class="table-wrapper">
 
-@foreach($products as $product)
-    <div class="modal fade"
-         id="deleteModal{{ $product->id }}"
-         tabindex="-1"
-         aria-hidden="true">
+        <table class="table modern-table align-middle">
 
-        <div class="modal-dialog modal-dialog-centered">
+            <thead>
+                <tr>
+                    <th>Foto</th>
+                    <th>Nama Barang</th>
+                    <th>Kategori</th>
+                    <th>Stok</th>
+                    <th>Satuan</th>
+                    <th>Harga</th>
+                    <th width="180">Aksi</th>
+                </tr>
+            </thead>
 
-            <div class="modal-content">
+            <tbody>
 
-                <div class="modal-header">
+                @forelse($products as $product)
 
-                    <h5 class="modal-title text-danger">
-                        Hapus barang?
-                    </h5>
+                    <tr>
 
-                    <button type="button"
-                            class="btn-close"
-                            data-bs-dismiss="modal">
-                    </button>
+                        <td width="90">
 
-                </div>
+                            @if($product->image)
 
-                <div class="modal-body">
+                                <img src="{{ asset('storage/' . $product->image) }}" class="product-image--thumb">
 
-                    <p>
-                        Data <strong>{{ $product->name }}</strong>
-                        akan dihapus secara permanen dari sistem.
-                        Tindakan ini tidak dapat dibatalkan.
-                    </p>
+                            @else
 
-                </div>
+                                <span class="text-muted small">
+                                    Tidak ada foto
+                                </span>
 
-                <div class="modal-footer">
+                            @endif
 
-                    <button type="button"
-                            class="btn btn-secondary"
-                            data-bs-dismiss="modal">
+                        </td>
 
-                        Batal
+                        <td class="fw-semibold">
+                            {{ $product->name }}
 
-                    </button>
+                            @if($product->description)
+                                <div class="product-description text-muted">
+                                    {{ \Illuminate\Support\Str::limit($product->description, 70) }}
+                                </div>
+                            @endif
+                        </td>
 
-                    <form action="{{ route('products.destroy', $product->id) }}"
-                          method="POST">
+                        <td>
+                            <span class="badge-category">
+                                {{ $product->category?->name ?? '-' }}
+                            </span>
+                        </td>
 
-                        @csrf
-                        @method('DELETE')
+                        <td>
+                            @php
+                                $stockValue = $product->stock;
+                                $stockClass = $stockValue <= 0 ? 'is-danger' : ($stockValue < 20 ? 'is-warning' : '');
+                            @endphp
 
-                        <button type="submit"
-                                class="btn btn-danger">
+                            <span class="badge-stock {{ $stockClass }}">
+                                {{ $stockValue }}
+                            </span>
+                        </td>
 
-                            Ya, Hapus
+                        <td>
+                            {{ $product->unit }}
+                        </td>
 
+                        <td>
+                            Rp {{ number_format($product->selling_price, 0, ',', '.') }}
+                        </td>
+
+                        <td>
+
+                            <div class="table-actions">
+
+                                <a href="{{ route('products.show', $product->id) }}" class="btn btn-sm btn-info">
+                                    <i data-lucide="eye"></i>
+                                </a>
+
+                                <a href="{{ route('products.edit', $product->id) }}" class="btn btn-sm btn-warning">
+                                    <i data-lucide="pencil"></i>
+                                </a>
+
+                                <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal"
+                                    data-bs-target="#deleteModal{{ $product->id }}">
+                                    <i data-lucide="trash-2"></i>
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                @empty
+
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            Belum ada data produk
+                        </td>
+                    </tr>
+
+                @endforelse
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mt-3 gap-2">
+        <small class="text-muted">
+            @if($products->count())
+                Menampilkan {{ $products->firstItem() }}-{{ $products->lastItem() }} dari {{ $products->total() }} barang
+            @else
+                Menampilkan 0 barang
+            @endif
+        </small>
+
+        <div>
+            {{ $products->appends(request()->query())->links('pagination::bootstrap-5') }}
+        </div>
+    </div>
+
+    @foreach($products as $product)
+
+        <div class="modal fade" id="deleteModal{{ $product->id }}" tabindex="-1">
+
+            <div class="modal-dialog modal-dialog-centered">
+
+                <div class="modal-content confirm-modal">
+
+                    <div class="confirm-modal__body">
+                        <div class="confirm-modal__icon">
+                            <i data-lucide="alert-triangle"></i>
+                        </div>
+                        <div class="confirm-modal__content">
+                            <h5 class="confirm-modal__title">Hapus barang?</h5>
+                            <p class="confirm-modal__text">
+                                Data <strong>{{ $product->name }}</strong> akan dihapus secara permanen dari sistem.
+                                Tindakan ini tidak dapat dibatalkan.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="confirm-modal__footer">
+                        <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">
+                            Batal
                         </button>
 
-                    </form>
+                        <form action="{{ route('products.destroy', $product->id) }}" method="POST">
+                            @csrf
+                            @method('DELETE')
+
+                            <button type="submit" class="btn btn-ghost-danger">
+                                Ya, Hapus
+                            </button>
+                        </form>
+                    </div>
 
                 </div>
 
@@ -253,7 +257,52 @@
 
         </div>
 
-    </div>
-@endforeach
+    @endforeach
 
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('product-search-form');
+            const input = document.getElementById('product-search-input');
+            const dropdownButton = document.getElementById('categoryDropdown');
+            const hiddenInput = document.getElementById('category-hidden');
+            const dropdownItems = document.querySelectorAll('[data-category-item]');
+            let timerId = null;
+
+            const setSelectedItem = (value) => {
+                dropdownItems.forEach((item) => {
+                    item.classList.toggle('is-selected', item.dataset.value === value);
+                });
+            };
+
+            const syncSelection = (value) => {
+                const selectedItem = Array.from(dropdownItems).find((item) => item.dataset.value === value);
+
+                if (selectedItem) {
+                    dropdownButton.textContent = selectedItem.textContent.trim();
+                    setSelectedItem(value);
+                }
+            };
+
+            if (input) {
+                input.addEventListener('input', () => {
+                    clearTimeout(timerId);
+                    timerId = setTimeout(() => {
+                        form.submit();
+                    }, 350);
+                });
+            }
+
+            if (dropdownButton && hiddenInput && dropdownItems.length) {
+                syncSelection(hiddenInput.value ?? '');
+
+                dropdownItems.forEach((item) => {
+                    item.addEventListener('click', () => {
+                        hiddenInput.value = item.dataset.value;
+                        syncSelection(item.dataset.value);
+                        form.submit();
+                    });
+                });
+            }
+        });
+    </script>
 @endsection

@@ -2,22 +2,24 @@
 
 @section('content')
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2 mb-4">
     <div class="d-flex align-items-center gap-2">
         <a href="{{ route('products.index') }}"
-           class="btn btn-sm btn-outline-secondary"
+           class="btn btn-sm btn-reset btn-icon"
            title="Kembali"
            aria-label="Kembali">
-            <i class="bi bi-arrow-left"></i>
+            <i data-lucide="arrow-left"></i>
         </a>
 
-        <h1 class="mb-0">Detail Produk</h1>
+        <div>
+            <h3 class="fw-bold mb-1 text-dark">Detail Barang</h3>
+            <small class="text-muted">Informasi lengkap barang</small>
+        </div>
     </div>
 
     <div class="d-flex flex-wrap gap-2">
         <a href="{{ route('products.edit', $product->id) }}"
-           class="btn btn-primary">
+           class="btn btn-warning">
             Edit
         </a>
 
@@ -31,7 +33,7 @@
 
 </div>
 
-<div class="card shadow-sm">
+<div class="form-card">
 
     <div class="card-body">
 
@@ -41,12 +43,12 @@
 
                 @if($product->image)
 
-                <img src="{{ asset('storage/' . $product->image) }}"
-                     class="product-image product-image--detail rounded border">
+                 <img src="{{ asset('storage/' . $product->image) }}"
+                     class="product-image product-image--detail">
 
                 @else
 
-                <div class="border rounded p-5 text-muted">
+                 <div class="empty-photo">
                     Tidak ada foto
                 </div>
 
@@ -56,7 +58,7 @@
 
             <div class="col-md-8">
 
-                <table class="table">
+                <table class="table detail-table">
 
                     <tr>
                         <th width="220">Nama Barang</th>
@@ -66,8 +68,8 @@
                     <tr>
                         <th>Kategori</th>
                         <td>
-                            <span class="badge rounded-pill bg-primary">
-                                {{ $product->category->name }}
+                            <span class="badge-category">
+                                {{ $product->category?->name ?? '-' }}
                             </span>
                         </td>
                     </tr>
@@ -132,35 +134,24 @@
 
     <div class="modal-dialog modal-dialog-centered">
 
-        <div class="modal-content">
+        <div class="modal-content confirm-modal">
 
-            <div class="modal-header">
-
-                <h5 class="modal-title text-danger">
-                    Hapus barang?
-                </h5>
-
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="modal">
-                </button>
-
+            <div class="confirm-modal__body">
+                <div class="confirm-modal__icon">
+                    <i data-lucide="alert-triangle"></i>
+                </div>
+                <div class="confirm-modal__content">
+                    <h5 class="confirm-modal__title">Hapus barang?</h5>
+                    <p class="confirm-modal__text">
+                        Data <strong>{{ $product->name }}</strong> akan dihapus secara permanen dari sistem.
+                        Tindakan ini tidak dapat dibatalkan.
+                    </p>
+                </div>
             </div>
 
-            <div class="modal-body">
-
-                <p>
-                    Data <strong>{{ $product->name }}</strong>
-                    akan dihapus secara permanen dari sistem.
-                    Tindakan ini tidak dapat dibatalkan.
-                </p>
-
-            </div>
-
-            <div class="modal-footer">
-
+            <div class="confirm-modal__footer">
                 <button type="button"
-                        class="btn btn-secondary"
+                        class="btn btn-ghost"
                         data-bs-dismiss="modal">
                     Batal
                 </button>
@@ -172,7 +163,7 @@
                     @method('DELETE')
 
                     <button type="submit"
-                            class="btn btn-danger">
+                            class="btn btn-ghost-danger">
                         Ya, Hapus
                     </button>
 
