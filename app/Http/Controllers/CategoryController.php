@@ -64,6 +64,7 @@ class CategoryController extends Controller
 
     public function destroy(Category $category)
     {
+        $category->products()->update(['category_id' => null]);
         $category->delete();
 
         return redirect()->route('categories.index')

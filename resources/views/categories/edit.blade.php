@@ -2,7 +2,19 @@
 
 @section('content')
 
-<h1 class="mb-4">Edit Kategori</h1>
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a href="{{ route('categories.index') }}"
+       class="btn btn-sm btn-reset btn-icon"
+       title="Kembali"
+       aria-label="Kembali">
+        <i data-lucide="arrow-left"></i>
+    </a>
+
+    <div>
+        <h3 class="fw-bold mb-1 text-dark">Edit Kategori</h3>
+        <small class="text-muted">Perbarui data kategori</small>
+    </div>
+</div>
 
 <form action="{{ route('categories.update', $category->id) }}"
       method="POST">
@@ -11,12 +23,17 @@
     @method('PUT')
 
     <div class="mb-3">
-        <label class="form-label">Nama Kategori</label>
+        <label class="form-label">Nama Kategori <span class="text-danger">*</span></label>
 
         <input type="text"
                name="name"
-               value="{{ $category->name }}"
-               class="form-control">
+               value="{{ old('name', $category->name) }}"
+               class="form-control @error('name') is-invalid @enderror"
+               required>
+
+        @error('name')
+            <small class="text-danger">{{ $message }}</small>
+        @enderror
     </div>
 
     <div class="mb-3">
@@ -24,13 +41,19 @@
 
         <textarea name="description"
                   class="form-control"
-                  rows="4">{{ $category->description }}</textarea>
+                  rows="4">{{ old('description', $category->description) }}</textarea>
     </div>
 
-    <button type="submit"
-            class="btn btn-primary">
-        Update
-    </button>
+    <div class="d-flex justify-content-end gap-2">
+        <a href="{{ route('categories.index') }}" class="btn btn-reset">
+            Batal
+        </a>
+
+        <button type="submit"
+                class="btn btn-accent btn-no-hover">
+            Simpan Perubahan
+        </button>
+    </div>
 
 </form>
 

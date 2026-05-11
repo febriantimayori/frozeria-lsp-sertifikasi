@@ -2,135 +2,205 @@
 
 @section('content')
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h1 class="mb-0">Daftar Kategori</h1>
+    <div class="d-flex justify-content-between align-items-center mb-4">
 
-    <a href="{{ route('categories.create') }}"
-       class="btn btn-primary">
-        Tambah Kategori
-    </a>
-</div>
-
-<form id="category-search-form"
-            class="row g-2 align-items-center mb-3"
-      method="GET"
-      action="{{ route('categories.index') }}">
-    <div class="col-sm-8 col-md-6 col-lg-4">
-                <input id="category-search-input"
-                             type="search"
-               name="search"
-               value="{{ $search ?? '' }}"
-               class="form-control"
-                             placeholder="Cari kategori"
-                             autocomplete="off">
-    </div>
-
-    <div class="col-auto">
-        <button type="submit" class="btn btn-outline-secondary">
-            Cari
-        </button>
-    </div>
-
-    @if(!empty($search))
-        <div class="col-auto">
-            <a href="{{ route('categories.index') }}"
-               class="btn btn-outline-danger">
-                Reset
-            </a>
+        <div>
+            <h3 class="fw-bold mb-1 text-dark">Daftar Kategori</h3>
+            <small class="text-muted">
+                Kelola kategori frozen food inventory
+            </small>
         </div>
-    @endif
-</form>
 
-@if(!empty($search))
-    <p class="text-muted">
-        Hasil pencarian untuk "{{ $search }}"
-    </p>
-@endif
+        <a href="{{ route('categories.create') }}" class="btn btn-accent">
+            Tambah Kategori
+        </a>
 
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const form = document.getElementById('category-search-form');
-        const input = document.getElementById('category-search-input');
-        let timerId = null;
+    </div>
 
-        if (!form || !input) {
-            return;
-        }
+    <form id="category-search-form" class="row g-3 align-items-center mb-4" method="GET"
+        action="{{ route('categories.index') }}">
 
-        input.addEventListener('input', () => {
-            if (timerId) {
-                clearTimeout(timerId);
-            }
+        <div class="col-12">
 
-            timerId = setTimeout(() => {
-                form.submit();
-            }, 400);
-        });
-    });
-</script>
+            <div class="input-group category-search-group">
 
-<table class="table table-bordered table-striped">
-    <thead class="table-dark">
-        <tr>
-            <th>Nama Kategori</th>
-            <th>Jumlah Barang</th>
-            <th>Dibuat</th>
-            <th width="180">Aksi</th>
-        </tr>
-    </thead>
+                <input
+                    id="category-search-input"
+                    type="search"
+                    name="search"
+                    value="{{ request('search') }}"
+                    class="form-control"
+                    placeholder="Cari kategori..."
+                    autocomplete="off">
 
-    <tbody>
-        @forelse($categories as $category)
-
-        <tr>
-            <td>{{ $category->name }}</td>
-
-            <td>
-                {{ $category->products_count }} barang
-            </td>
-
-            <td>
-                {{ $category->created_at->format('j M Y') }}
-            </td>
-
-            <td>
-
-                <a href="{{ route('categories.edit', $category->id) }}"
-                   class="btn btn-sm btn-primary">
-                    Edit
+                <a href="{{ route('categories.index') }}" class="btn btn-reset">
+                    Reset
                 </a>
 
-                <form action="{{ route('categories.destroy', $category->id) }}"
-                      method="POST"
-                      class="d-inline">
+            </div>
 
-                    @csrf
-                    @method('DELETE')
+        </div>
 
-                    <button type="submit"
-                            class="btn btn-sm btn-danger">
-                        Hapus
-                    </button>
+    </form>
 
-                </form>
+    @if(!empty($search))
 
-            </td>
-        </tr>
+        <p class="text-muted mb-4">
+            Hasil pencarian untuk
+            <strong>"{{ $search }}"</strong>
+        </p>
 
-        @empty
+    @endif
 
-        <tr>
-            <td colspan="4" class="text-center">
-                Data kategori kosong
-            </td>
-        </tr>
+    <div class="table-wrapper">
 
-        @endforelse
-    </tbody>
-</table>
+        <table class="table modern-table align-middle">
 
-<p class="mt-3 text-muted">
-    {{ $categories->count() }} kategori terdaftar
-</p>
+            <thead>
+
+                <tr>
+                    <th>Nama Kategori</th>
+                    <th>Jumlah Barang</th>
+                    <th>Dibuat</th>
+                    <th width="180">Aksi</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @forelse($categories as $category)
+
+                    <tr>
+
+                        <td class="fw-semibold category-name">
+                            {{ $category->name }}
+                        </td>
+
+                        <td>
+
+                            <span class="badge-category">
+                                {{ $category->products_count }} barang
+                            </span>
+
+                        </td>
+
+                        <td>
+                            {{ $category->created_at->format('j M Y') }}
+                        </td>
+
+                        <td>
+
+                            <div class="table-actions">
+
+                                <a href="{{ route('categories.edit', $category->id) }}" class="btn btn-sm btn-warning">
+
+                                    <i data-lucide="pencil"></i>
+
+                                </a>
+
+                                <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal"
+                                    data-bs-target="#deleteCategoryModal{{ $category->id }}">
+                                    <i data-lucide="trash-2"></i>
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                @empty
+
+                    <tr>
+
+                        <td colspan="4" class="text-center py-5 text-muted">
+
+                            Belum ada data kategori
+
+                        </td>
+
+                    </tr>
+
+                @endforelse
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    @foreach($categories as $category)
+
+        <div class="modal fade" id="deleteCategoryModal{{ $category->id }}" tabindex="-1">
+
+            <div class="modal-dialog modal-dialog-centered">
+
+                <div class="modal-content confirm-modal">
+
+                    <div class="confirm-modal__body">
+                        <div class="confirm-modal__icon">
+                            <i data-lucide="alert-triangle"></i>
+                        </div>
+                        <div class="confirm-modal__content">
+                            <h5 class="confirm-modal__title">Hapus kategori?</h5>
+                            <p class="confirm-modal__text">
+                                Kategori <strong>{{ $category->name }}</strong> akan dihapus.
+                                Barang terkait akan menjadi tanpa kategori.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="confirm-modal__footer">
+                        <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">
+                            Batal
+                        </button>
+
+                        <form action="{{ route('categories.destroy', $category->id) }}" method="POST">
+                            @csrf
+                            @method('DELETE')
+
+                            <button type="submit" class="btn btn-ghost-danger">
+                                Ya, Hapus
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    @endforeach
+
+    <p class="mt-3 text-muted">
+        {{ $categories->count() }} kategori terdaftar
+    </p>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const form = document.getElementById('category-search-form');
+            const input = document.getElementById('category-search-input');
+
+            let timerId = null;
+
+            if (!form || !input) {
+                return;
+            }
+
+            input.addEventListener('input', () => {
+
+                clearTimeout(timerId);
+
+                timerId = setTimeout(() => {
+                    form.submit();
+                }, 400);
+
+            });
+
+        });
+    </script>
 
 @endsection

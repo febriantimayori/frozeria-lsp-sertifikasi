@@ -4,16 +4,21 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ProductController;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Route::get('/', function () {
+//     return view('welcome');
+// });
 
-// Route untuk resource categories
+// route untuk produk
+Route::redirect('/products', '/');
+
+Route::get('/', [ProductController::class, 'index'])
+    ->name('products.index');
+
+Route::resource('products', ProductController::class)
+    ->except(['index']);
+
+// route untuk kategori
 Route::resource('categories', CategoryController::class);
 
-// Route untuk resource Produts
-Route::resource('products', ProductController::class);
-
-// Route untuk halaman help
-Route::view('/bantuan', 'help')
-    ->name('help');
+// route untuk bantuan
+Route::view('/helper', 'help')->name('help');
