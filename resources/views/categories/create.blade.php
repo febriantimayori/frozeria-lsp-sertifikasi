@@ -51,7 +51,7 @@
 
             <button type="submit"
                     class="btn btn-accent btn-no-hover">
-                Simpan Perubahan
+                Simpan Kategori
             </button>
         </div>
 
